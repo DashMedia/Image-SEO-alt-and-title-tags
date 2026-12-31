@@ -1,0 +1,13 @@
+{
+    "published": {
+        "signature": "imageseoaltandtitletags-0.12.0-rc-1",
+        "id": "99066818-05fe-468c-966f-5b70cb8735be",
+        "sha256": "e72ad16d79760d54dbd0193ce9318cce48f26738c1c4954480ce1916ce5dfbcf",
+        "name": "Image SEO alt and title tags"
+    },
+    "needs": [],
+    "defaults": {
+        "imageseo.headings": "h1,h2,h3,h4,h5,h6",
+        "imageseo.containers": "article, section, header, footer, aside"
+    }
+}
