@@ -38,7 +38,7 @@ if($modx->resource->get('content_type') == 1){ //only run on HTML doc types
 		}
 	}
 
-	$output = $dom->saveHTML();
+	$output = $html5->saveHTML($dom);
 }
 
 function getParentNode($node, $types){

@@ -1,5 +1,13 @@
 Changelog for ImageSeo
 
+ImageSeo 0.12.0-rc1
+---------------------------------
+- Manually add commit 5d415a86f7465566967d8bb602a957010ae27d5b from Masterminds/html5-php to fix issues with IE conditional comments around the html tag
+
+ImageSeo 0.11.1-rc1
+---------------------------------
+- Bug fix for exporting HTML
+
 ImageSeo 0.11.0-rc1
 ---------------------------------
 - Switch to Masterminds/html5-php for html parsing

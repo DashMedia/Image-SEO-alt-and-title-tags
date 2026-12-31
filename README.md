@@ -25,4 +25,4 @@ Known issues
 
 Author: Jason Carney <jason@dashmedia.com.au>
 
-Built using Repoman <https://github.com/craftsmancoding/repoman>
+Packaged using Repoman <https://github.com/craftsmancoding/repoman>
