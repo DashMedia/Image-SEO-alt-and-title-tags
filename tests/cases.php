@@ -41,6 +41,8 @@ return array(
             'No heading' => $html('<h1>Site</h1><div><p><img src="a.jpg"></p></div>'),
             'Long title' => $html('<div><img src="a.jpg"></div>'),
             'Own text' => $html('<section><h2>Near</h2><img src="1.jpg" alt="Mine"><img src="2.jpg" title="Tip"><img src="3.jpg" alt="Mine" title="Tip"><img src="4.jpg" alt=""></section>'),
+            'Logo heading' => $html('<header><h1><a href="/"><img src="logo.png"></a></h1><h2> </h2><div><img src="1.jpg"></div></header><article><h2></h2><h2>&nbsp;</h2><h2>Second</h2><p><img src="2.jpg"></p></article>'),
+            'Lazy logo' => $html('<article><h1><img src="lazy.png"><noscript><img src="logo.png" onload="x()"></noscript> My Site</h1><p><img src="1.jpg"></p></article>'),
             'Dropdown' => $html($select),
             'Fragment' => '<p>Bits &amp; pieces<br/><b>x</B></p>',
             'Fragment with image' => '<div><img src="a.jpg"></div>',
@@ -83,6 +85,16 @@ return array(
             'alt and title already there are kept' => array(
                 'id' => $ids['Own text'],
                 'has' => array($image('1.jpg', 'Mine'), '<img src="2.jpg" title="Tip" alt="Near">', $image('3.jpg', 'Mine', 'Tip'), $image('4.jpg', 'Near')),
+            ),
+            'headings without text are passed over' => array(
+                'id' => $ids['Logo heading'],
+                'has' => array($image('logo.png', 'Logo heading'), $image('1.jpg', 'Logo heading'), $image('2.jpg', 'Second')),
+                'was' => array('has' => array($image('logo.png', 'Logo heading'), $image('1.jpg', 'Logo heading'), $image('2.jpg', ''))),
+            ),
+            'a heading with a noscript in it' => array(
+                'id' => $ids['Lazy logo'],
+                'has' => array($image('lazy.png', ' My Site') . '<noscript><img src="logo.png" onload="x()"></noscript> My Site</h1>', $image('1.jpg', ' My Site')),
+                'was' => array('has' => array($image('1.jpg', '<img src=&quot;logo.png&quot; onload=&quot;x()&quot;> My Site'))),
             ),
             'options stay in their optgroup' => array(
                 'id' => $ids['Dropdown'],

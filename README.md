@@ -1,28 +1,48 @@
-Image-SEO (alt and title tags)
-============
+# Image SEO (alt and title tags)
 
-Scans the rendered output of every html page for images (pages who's `content_type = 1`), then checks if they have empty alt or title text, if they do, the nearest heading will be used as the missing values.
+Gives every image without alt text or title text the text of the nearest heading.
 
+It runs on each HTML page just before the page is sent, and only changes what is sent. Your content and templates are not touched.
 
-Installation
-============
+- An image with both alt and title is left as it is.
+- An image with no alt text is given the heading as its alt text.
+- An image with no title is then given its alt text as the title.
+- An empty `alt=""` counts as missing.
 
-Install via package management or grab the .zip from the lastest release
+The heading is the first one in the image's parent element. If there is none, it is the first one in the closest container around the image, then the next container out, and so on. If no container has a heading, the page's long title is used, or its page title.
 
-Setup
-=====
+Only whole pages are changed: a resource with the HTML content type whose output has an `<html>` or `<body>` tag. Anything else, such as a sitemap or an AJAX reply, is sent exactly as it is.
 
-- `imageseo.headings`: this is the headings to use as alt and/or title text on images which do not have either
+A whole page is read and written out again, so its HTML is tidied on the way: tag names in lower case, quotes around attributes, missing end tags added.
+
+## Installation
+
+Install it from Extras > Installer in the MODX manager.
+
+Needs MODX 2.8.10 or newer, or MODX 3, and PHP 7.4 or newer, with the PHP extensions `dom` and `mbstring`.
+
+## Settings
+
+- `imageseo.headings`: the headings to look for, the preferred one first
 	- default: `h1,h2,h3,h4,h5,h6`
-- `imageseo.containers`: this specifies which elements to scan for images
+- `imageseo.containers`: the elements around an image to look for a heading in
 	- default: `article, section, header, footer, aside`
 
+Spaces around the commas make no difference.
 
-Known issues
-============
+## Building a package
 
-~~As this uses the default `DOMDocument` class which relies on php's `libxml2` you can end up with some odd errors with CDATA and some non HTML4 markup~~ We now use Masterminds/html5-php <https://github.com/Masterminds/html5-php> for HTML parsing so hopfully these issues have gone away
+GitHub Actions builds the package and tests it on MODX 2.8 and 3, on every pull request and every push to `master`. Download `package` from the run's page and unzip it to get the `.transport.zip`. To install it, upload that file in the MODX manager under Extras > Installer.
+
+To build one by hand, with Composer and any MODX 2.8 site:
+
+```
+composer install --no-dev --optimize-autoloader
+php _build/build.php /path/to/modx
+```
+
+The version number is in `_build/build.config.php`.
 
 Author: Jason Carney <jason@dashmedia.com.au>
 
-Packaged using Repoman <https://github.com/craftsmancoding/repoman>
+HTML is read and written with [Masterminds/html5-php](https://github.com/Masterminds/html5-php).

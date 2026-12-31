@@ -113,8 +113,10 @@ def check_pages(old=False):
     php_log, modx_log = site / "test-php.log", site / "core/cache/logs/error.log"
     for log in (php_log, modx_log):
         log.unlink(missing_ok=True)
-    server = subprocess.Popen(["php", "-d", "opcache.enable=0", "-d", "display_errors=0", "-d", "log_errors=1", "-d", "memory_limit=128M", "-d", f"error_log={php_log}", "-S", f"127.0.0.1:{port}", "-t", str(site)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
+    command = ["php", "-d", "opcache.enable=0", "-d", "display_errors=0", "-d", "log_errors=1", "-d", "memory_limit=128M", "-d", f"error_log={php_log}", "-S", f"127.0.0.1:{port}", "-t", str(site)]
+
+    def start():
+        server = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(50):
             try:
                 urllib.request.urlopen(f"http://127.0.0.1:{port}/robots-test", timeout=5)
@@ -123,6 +125,10 @@ def check_pages(old=False):
                 break
             except OSError:
                 time.sleep(0.1)
+        return server
+
+    server = start()
+    try:
         for label, page in pages.items():
             wanted = {**page, **page.get("was", {})} if old else page
             for visit in ("first visit", "from MODX's cache"):
@@ -131,6 +137,11 @@ def check_pages(old=False):
                         status, body = reply.status, reply.read().decode()
                 except urllib.error.HTTPError as error:
                     status, body = error.code, error.read().decode()
+                except ConnectionError:  # a fatal error ends some builds of PHP's test server without a reply
+                    status, body = 500, ""
+                    server.kill()
+                    server.wait()
+                    server = start()
                 ok = status == wanted.get("status", 200) and all(t in body for t in wanted.get("has", [])) and not any(t in body for t in wanted.get("lacks", [])) and ("body" not in wanted or body == wanted["body"])
                 check(f"{label}, {visit}", ok, f"wanted {wanted}\n       got    {status} {body}")
     finally:
@@ -138,7 +149,7 @@ def check_pages(old=False):
         server.wait()
     if not old:
         text = "".join(log.read_text(errors="replace") for log in (php_log, modx_log) if log.is_file())
-        lines = [l for l in text.splitlines() if re.search(rf"mod(snippet|plugin)/\d+\.include|components/{namespace}/|{names}|PHP (Fatal|Parse)", l, re.I)]
+        lines = [l for l in text.replace(str(site), "").splitlines() if re.search(rf"mod(snippet|plugin)/\d+\.include|components/{namespace}/|{names}|PHP (Fatal|Parse)", l, re.I)]
         check("no faults in the logs", not lines, lines[:8])
 
 
